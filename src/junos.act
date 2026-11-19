@@ -8,7 +8,7 @@ based alphabet with positional encoding, fully reversible.
 Inspired by https://metacpan.org/pod/Crypt::Juniper
 """
 import testing
-import random
+import std.random
 
 _MAGIC = "$9$"
 
@@ -110,7 +110,7 @@ def _randc(cnt: int) -> str:
     num_alpha = _get_num_alpha()
     ret: str = ""
     for _ in range(cnt):
-        ret += num_alpha[random.randint(0, len(num_alpha))]
+        ret += num_alpha[std.random.randint(0, len(num_alpha))]
     return ret
 
 

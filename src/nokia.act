@@ -22,8 +22,8 @@ Since the AES primitive is not available from the crypt/scrypt dependency,
 AES-128 is implemented here (FIPS-197) on top of the standard base64 module.
 """
 import testing
-import random
-import base64
+import std.random
+import std.base64
 
 _MAGIC = "$aes1$"
 
@@ -300,16 +300,16 @@ def nokia_srl_aes1_encrypt(plaintext: str, salt: ?bytes = None) -> str:
         blob = _to_ints(salt)
     else:
         blob.append(0x01)
-        blob.append(random.randint(0, 256))
+        blob.append(std.random.randint(0, 256))
         for i in range(8):
-            blob.append(random.randint(0, 256) ^ _IV_XOR[i])
+            blob.append(std.random.randint(0, 256) ^ _IV_XOR[i])
         blob.append(0x6f)
     iv = _derive_iv(blob)
     ek = _expand_key(_KEY)
     data = _zero_pad(_to_ints(plaintext.encode()))
     ct = _cbc_encrypt(data, ek, iv)
-    salt_b64 = base64.encode(bytes(blob)).decode()
-    ct_b64 = base64.encode(bytes(ct)).decode()
+    salt_b64 = std.base64.encode(bytes(blob)).decode()
+    ct_b64 = std.base64.encode(bytes(ct)).decode()
     return _MAGIC + salt_b64 + "$" + ct_b64
 
 
@@ -320,10 +320,10 @@ def nokia_srl_aes1_decrypt(secret: str) -> str:
     parts = secret.split("$")
     if len(parts) != 4 or parts[1] != "aes1":
         raise ValueError("malformed $aes1$ secret")
-    blob = _to_ints(base64.decode(parts[2].encode()))
+    blob = _to_ints(std.base64.decode(parts[2].encode()))
     if len(blob) != 11:
         raise ValueError("malformed $aes1$ salt")
-    ct = _to_ints(base64.decode(parts[3].encode()))
+    ct = _to_ints(std.base64.decode(parts[3].encode()))
     if len(ct) % 16 != 0:
         raise ValueError("$aes1$ ciphertext length must be a multiple of 16")
     iv = _derive_iv(blob)
@@ -366,13 +366,13 @@ def _test_cbc_two_block_vector():
 def _test_srl_known_vector():
     # Captured from a real SR Linux 25.3.2 device.
     expected = "$aes1$ATfmgsp2zFfq628=$I1nLInyu0rceM0Sb1rv5Tw=="
-    salt = base64.decode(b"ATfmgsp2zFfq628=")
+    salt = std.base64.decode(b"ATfmgsp2zFfq628=")
     testing.assertEqual(nokia_srl_aes1_encrypt("acme-65501", salt), expected)
     testing.assertEqual(nokia_srl_aes1_decrypt(expected), "acme-65501")
 
 
 def _test_srl_roundtrip_fixed_salt():
-    salt = base64.decode(b"ATfmgsp2zFfq628=")
+    salt = std.base64.decode(b"ATfmgsp2zFfq628=")
     cases = ["x", "acme-65501", "sixteen-byte-key", "a much longer shared secret spanning several blocks!"]
     for p in cases:
         enc = nokia_srl_aes1_encrypt(p, salt)
@@ -383,7 +383,7 @@ def _test_srl_roundtrip_fixed_salt():
 def _test_srl_random_salt_roundtrip():
     enc = nokia_srl_aes1_encrypt("hunter2")
     parts = enc.split("$")
-    blob = _to_ints(base64.decode(parts[2].encode()))
+    blob = _to_ints(std.base64.decode(parts[2].encode()))
     testing.assertEqual(len(blob), 11)
     testing.assertEqual(blob[0], 0x01)
     testing.assertEqual(blob[10], 0x6f)

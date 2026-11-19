@@ -14,7 +14,7 @@ Type 5 secret is auto-upgraded by IOS.  Format is
 scrypt is the full "$1$<type5_salt>$<md5_digest>" Type 5 string.
 """
 import testing
-import random
+import std.random
 import xcrypt
 
 _MAGIC9 = "$9$"
@@ -57,7 +57,7 @@ def _b64_encode(data: bytes) -> str:
 def _random_chars(length: int) -> str:
     s = ""
     for _ in range(length):
-        s += _ALPHABET[random.randint(0, len(_ALPHABET))]
+        s += _ALPHABET[std.random.randint(0, len(_ALPHABET))]
     return s
 
 
